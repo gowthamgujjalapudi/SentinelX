@@ -1,19 +1,18 @@
-
 # SentinelX
 
 ### Mini Security Operations Center (SOC)
 
 SentinelX is a lightweight Security Operations Center platform designed to collect, analyze, detect, and visualize security events in real time.
 
-It combines a Python-based detection engine, FastAPI backend, SQLite database, WebSocket communication, and a Next.js security dashboard into a single monitoring platform.
+It combines a Python-based detection engine, FastAPI backend, SQLite database, WebSocket communication, and a Next.js security dashboard into a single security monitoring platform.
 
 ---
 
 ## Overview
 
-Security teams need to continuously monitor authentication activity, network behavior, and other security events to identify suspicious activity.
+Security teams need to continuously monitor authentication activity and network behavior to identify suspicious activity.
 
-SentinelX demonstrates the core workflow of a SOC:
+SentinelX demonstrates a simplified SOC workflow:
 
 ```text
 Security Logs
@@ -34,30 +33,18 @@ Security Alerts
       ↓
 AI Analyst
 
-The project currently focuses on detecting two common security behaviors:
+The current version focuses on detecting two security behaviors:
 
 SSH brute-force authentication attempts
 Network port scanning
+Screenshots
+Dashboard Overview
 
----
+Security Alerts
 
-## Screenshots
+AI Security Analyst
 
-### Dashboard Overview
-
-![SentinelX Dashboard](screenshots/dashboard-overview.png)
-
-### Security Alerts
-
-![Security Alerts](screenshots/security-alerts.png)
-
-### AI Security Analyst
-
-![AI Security Analyst](screenshots/ai-security-analyst.png)
-
-### API Documentation
-
-![FastAPI Documentation](screenshots/api-documentation.png)
+API Documentation
 
 Features
 🔐 Security Event Collection
@@ -70,7 +57,7 @@ Successful SSH login
 Failed SSH login
 🛡️ Threat Detection
 
-The detection engine analyzes incoming events using configurable rule-based detection logic.
+The detection engine analyzes incoming events using rule-based detection logic.
 
 Brute-Force Detection
 
@@ -101,14 +88,14 @@ Real-Time Monitoring
 
 SentinelX uses WebSockets to push newly received security events and generated alerts to connected dashboard clients.
 
-This allows the dashboard to update without requiring a manual page refresh.
+This allows the security dashboard to receive new activity without requiring a manual page refresh.
 
 Security Dashboard
 
 The Next.js dashboard provides visibility into:
 
 Total security events
-Total alerts
+Total security alerts
 High-severity alerts
 Medium-severity alerts
 Brute-force detections
@@ -119,9 +106,10 @@ Severity distribution
 Top source IP addresses
 Recent security events
 Security alerts
+AI-assisted alert analysis
 AI Security Analyst
 
-SentinelX includes an analyst layer that processes generated alerts and provides:
+SentinelX includes an analyst-assistance layer that processes generated alerts and provides:
 
 Threat summary
 Alert analysis
@@ -143,13 +131,63 @@ React
 TypeScript
 Tailwind CSS
 Recharts
-Security / Detection
-Log parsing
+Security & Detection
+Authentication log parsing
 Source IP analysis
 Time-window based detection
 Brute-force detection
 Port-scan detection
-Alert generation
+Security alert generation
+Real-time event monitoring
+Architecture
+                         SENTINELX
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │  Log Collector  │
+                    │     Python      │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ Detection Engine│
+                    │                 │
+                    │ • Brute Force   │
+                    │ • Port Scan     │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │     SQLite      │
+                    │                 │
+                    │ Events / Alerts │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │     FastAPI     │
+                    │      REST       │
+                    └────────┬────────┘
+                             │
+                    ┌────────▼────────┐
+                    │    WebSocket    │
+                    │ Real-time Events│
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ Next.js Dashboard│
+                    │                 │
+                    │ Analytics        │
+                    │ Alerts           │
+                    │ Events           │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │  AI Security    │
+                    │     Analyst     │
+                    └─────────────────┘
 Project Structure
 SentinelX/
 │
@@ -179,6 +217,12 @@ SentinelX/
 │   │
 │   └── package.json
 │
+├── screenshots/
+│   ├── dashboard-overview.png
+│   ├── security-alerts.png
+│   ├── ai-security-analyst.png
+│   └── api-documentation.png
+│
 ├── .gitignore
 └── README.md
 How It Works
@@ -188,18 +232,31 @@ The collector monitors authentication logs:
 
 auth.log
 
-It parses supported SSH authentication events and converts them into structured JSON events.
+It parses supported SSH authentication events and converts them into structured security events.
 
+Example:
+
+Failed password for admin from 192.168.99.50 port 22
+
+The collector converts this into a structured event containing information such as:
+
+Timestamp
+Event type
+Source IP
+Username
+Status
+Message
+Destination port
 2. Event Ingestion
 
-Events are sent to the FastAPI backend:
+The collector sends structured events to the FastAPI backend:
 
 POST /events
 3. Detection
 
 The Detection Engine analyzes every incoming event.
 
-For example:
+Example brute-force flow:
 
 Failed Login
       ↓
@@ -212,9 +269,11 @@ Previous failures checked
 YES
       ↓
 BRUTE_FORCE ALERT
+      ↓
+HIGH SEVERITY
 4. Database Storage
 
-Events and alerts are stored in SQLite.
+Security events and generated alerts are stored in SQLite.
 
 Main tables:
 
@@ -222,12 +281,12 @@ events
 alerts
 5. Real-Time Dashboard
 
-The backend broadcasts new security activity through:
+The backend broadcasts newly received events and generated alerts through:
 
 WebSocket
 /ws
 
-The Next.js dashboard receives these events and updates the monitoring interface.
+The Next.js dashboard receives these updates and displays the latest security activity.
 
 6. Analyst Assistance
 
@@ -235,8 +294,12 @@ Generated alerts can be analyzed through:
 
 POST /ai/analyze
 
-The analyst layer returns a structured security assessment and recommended investigation actions.
+The analyst layer returns:
 
+Threat summary
+Analysis
+Severity
+Recommended investigation actions
 API Endpoints
 Method	Endpoint	Purpose
 GET	/	API information
@@ -249,6 +312,9 @@ POST	/ai/analyze	Analyze a security alert
 WebSocket	/ws	Real-time security updates
 Running SentinelX
 Backend
+
+Open a terminal:
+
 cd backend
 source venv/bin/activate
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
@@ -282,7 +348,7 @@ and sends supported authentication events to the SentinelX backend.
 
 Example Detection
 
-Example failed authentication activity:
+Example authentication activity:
 
 Failed password for admin from 192.168.99.50 port 22
 
@@ -292,10 +358,33 @@ BRUTE_FORCE
 Severity: HIGH
 Source IP: 192.168.99.50
 
-The alert is stored in the database and pushed to the dashboard through WebSocket.
+The alert is:
 
-The alert can then be analyzed using the AI Analyst.
+1. Detected by the Detection Engine
+2. Stored in SQLite
+3. Sent to connected dashboard clients
+4. Displayed in the Security Alerts section
+5. Available for analyst analysis
+Example Analyst Output
 
+For a brute-force alert, the analyst layer can provide:
+
+Threat Summary
+Multiple failed authentication attempts detected.
+
+Analysis
+The source IP generated repeated failed login attempts
+within a short period. This behavior may indicate a
+credential brute-force attack.
+
+Severity
+HIGH
+
+Recommended Actions
+• Investigate the source IP
+• Review affected user accounts
+• Check authentication logs
+• Review additional surrounding activity
 Security Considerations
 
 The following files are intentionally excluded from version control:
@@ -326,17 +415,30 @@ SentinelX v1
  Alert management
  AI analyst layer
  GitHub repository
+ Project documentation
+ Showcase screenshots
+Future Improvements
+
+Possible future extensions include:
+
+Additional detection rules
+Persistent detection state
+Alert acknowledgement and resolution
+Authentication and role-based access
+More security log sources
+External threat-intelligence integration
+Production deployment
+Advanced AI/LLM-based security analysis
 Disclaimer
 
 SentinelX is an educational cybersecurity project created to demonstrate core Security Operations Center concepts such as security-event collection, rule-based detection, alert generation, event storage, real-time monitoring, and analyst assistance.
 
-It is not intended to replace a production SIEM/SOC platform.
+It is not intended to replace a production SIEM or SOC platform.
 
 Author
 
 Gowtham Gujjalapudi
 
-Cybersecurity Student
 B.Tech — IoT & Cyber Security
 
-
+Interested in Cybersecurity, Security Operations, and Defensive Security Engineering.
