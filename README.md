@@ -1,3 +1,4 @@
+
 # SentinelX
 
 ### Mini Security Operations Center (SOC)
@@ -37,6 +38,27 @@ The project currently focuses on detecting two common security behaviors:
 
 SSH brute-force authentication attempts
 Network port scanning
+
+---
+
+## Screenshots
+
+### Dashboard Overview
+
+![SentinelX Dashboard](screenshots/dashboard-overview.png)
+
+### Security Alerts
+
+![Security Alerts](screenshots/security-alerts.png)
+
+### AI Security Analyst
+
+![AI Security Analyst](screenshots/ai-security-analyst.png)
+
+### API Documentation
+
+![FastAPI Documentation](screenshots/api-documentation.png)
+
 Features
 🔐 Security Event Collection
 
